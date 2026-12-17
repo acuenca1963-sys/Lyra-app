@@ -5540,7 +5540,560 @@ window.sendLyraMessage = async () => {
     body.innerHTML += `<div class="lyra-message">${response}</div>`;
     body.scrollTop = body.scrollHeight;
 };
-</script>
+// ============================================
+// 🧠 LYRA INTELIGENTE - ASISTENTE CON MANUAL INCORPORADO
+// ============================================
+window.sendLyraMessage = () => {
+    const input = document.getElementById('lyraInput');
+    const body = document.getElementById('lyraChatBody');
+    const text = input.value.trim();
+    if (!text) return;
+    
+    // Mostrar mensaje del usuario
+    body.innerHTML += `<div class="lyra-message" style="background:#e2e8f0;border-left:none;text-align:right;">${text}</div>`;
+    input.value = '';
+    body.scrollTop = body.scrollHeight;
+    
+    // Buscar respuesta inteligente
+    const respuesta = lyraResponder(text.toLowerCase());
+    
+    setTimeout(() => {
+        body.innerHTML += `<div class="lyra-message">${respuesta}</div>`;
+        body.scrollTop = body.scrollHeight;
+    }, 400);
+};
+
+// 🧠 CEREBRO DE LYRA - Base de conocimiento completa
+function lyraResponder(texto) {
+    // BASE DE CONOCIMIENTO: [palabras_clave, respuesta]
+    const conocimiento = [
+        // ═══════════════════════════════════════
+        // 🐕 MÓDULO PERROS
+        // ═══════════════════════════════════════
+        {
+            keys: ['nuevo perro', 'dar de alta', 'registrar perro', 'crear perro', 'alta perro'],
+            resp: `🐕 <b>Cómo dar de alta un perro nuevo:</b><br><br>
+1️⃣ Ve a la pestaña <b>"🐕 Perros"</b><br>
+2️⃣ Rellena los datos obligatorios: <b>Nombre del perro</b> y <b>Nombre del dueño</b><br>
+3️⃣ Añade datos recomendados: raza, fecha de nacimiento, microchip, pasaporte, teléfono del dueño<br>
+4️⃣ En <b>"Salud y Cuidados"</b> indica: estado del pelo, medicación, alergias, vacunas, desparasitaciones<br>
+5️⃣ (Opcional) Sube una foto con el botón 📸<br>
+6️⃣ (Opcional) Asigna una <b>tarifa especial</b> si el perro tiene un precio diferente al general<br>
+7️⃣ Pulsa <b>"💾 Guardar Registro Completo"</b><br><br>
+💡 <i>Los datos sanitarios se usarán automáticamente para rellenar el contrato de servicios.</i>`
+        },
+        {
+            keys: ['editar perro', 'modificar perro', 'cambiar datos perro'],
+            resp: `✏️ <b>Cómo editar un perro:</b><br><br>
+1️⃣ En la tabla de perros, pulsa el botón <b>✏️</b> del perro que quieras modificar<br>
+2️⃣ Se abrirá el formulario con todos sus datos<br>
+3️⃣ Modifica lo que necesites (incluida la foto 📸)<br>
+4️⃣ Pulsa <b>"💾 Guardar"</b><br><br>
+⚡ <b>IMPORTANTE:</b> Al editar un perro, los cambios se propagan automáticamente a <b>todas sus reservas</b> (hotel, guardería, adiestramiento) para mantener la coherencia.`
+        },
+        {
+            keys: ['ver perro', 'ficha perro', 'detalle perro'],
+            resp: `👁️ <b>Ver ficha completa de un perro:</b><br><br>
+Pulsa el botón <b>👁️</b> en la tabla de perros. Verás:<br>
+• 📋 Datos completos del perro y dueño<br>
+• 🏥 Salud y cuidados (medicación, alergias, vacunas)<br>
+• 📝 Estado del contrato (firmado o pendiente)<br>
+• 📅 Historial completo de reservas<br><br>
+Desde ahí puedes: <b>Imprimir ficha 🖨️</b>, <b>Firmar contrato 📝</b>, <b>Contactar por WhatsApp 💬</b>`
+        },
+        {
+            keys: ['foto perro', 'subir foto', 'cámara', 'galería'],
+            resp: `📸 <b>Gestionar fotos de perros:</b><br><br>
+<b>Al crear un perro nuevo:</b><br>
+• <b>📸 Usar Cámara:</b> Hace una foto directa con el móvil<br>
+• <b>📁 Subir desde Galería:</b> Elige una foto existente<br>
+• <b>🗑️ Quitar Foto:</b> Elimina la foto actual<br><br>
+💡 Las fotos se comprimen automáticamente para no ocupar mucho espacio en Firebase.`
+        },
+        {
+            keys: ['eliminar perro', 'borrar perro'],
+            resp: `🗑️ <b>Eliminar un perro:</b><br><br>
+Pulsa el botón rojo <b>🗑️</b> en la tabla de perros. Te pedirá confirmación.<br><br>
+⚠️ <b>ATENCIÓN:</b> Se eliminará también la foto del almacenamiento de Firebase. Las reservas asociadas se mantienen en el historial pero perderán la referencia al perro.`
+        },
+        {
+            keys: ['buscador', 'buscar perro', 'buscar dueño', 'encontrar'],
+            resp: `🔍 <b>Buscador avanzado de perros:</b><br><br>
+En la parte superior de la pestaña Perros hay un buscador. Escribe:<br>
+• Nombre del perro → encuentra perros específicos<br>
+• Nombre del dueño → encuentra todos los perros de ese dueño<br><br>
+Los resultados muestran: 📞 teléfono, 📧 email, lista de perros del dueño y botones rápidos para <b>Ver 👁️</b> o <b>Editar ✏️</b>.`
+        },
+        
+        // ═══════════════════════════════════════
+        // 🏨 MÓDULO HOTEL / RESERVAS
+        // ═══════════════════════════════════════
+        {
+            keys: ['nueva reserva hotel', 'reservar hotel', 'crear reserva hotel', 'hotel'],
+            resp: `🏨 <b>Crear reserva de hotel:</b><br><br>
+1️⃣ Ve a la pestaña <b>"🏨 Hotel"</b><br>
+2️⃣ En "Nueva Reserva Hotel" selecciona el <b>perro</b> del desplegable<br>
+3️⃣ Indica <b>📅 Entrada</b> y <b>📅 Salida</b><br>
+4️⃣ Ajusta el <b>💰 Precio/día</b> (por defecto el de configuración)<br>
+5️⃣ <b>Caseta:</b> deja "Auto-asignar" o elige una específica<br>
+6️⃣ Pulsa <b>"✅ Crear Reserva"</b><br><br>
+💡 El sistema calcula automáticamente los días y el total. Si la caseta elegida está ocupada en esas fechas, te avisará.`
+        },
+        {
+            keys: ['reserva general', 'nueva reserva', 'crear reserva', 'guardería', 'clase suelta', 'pack'],
+            resp: `📅 <b>Crear reserva (cualquier tipo):</b><br><br>
+1️⃣ Ve a la pestaña <b>"📅 Reservas"</b><br>
+2️⃣ <b>Busca el perro</b> en el buscador (escribe su nombre o el del dueño)<br>
+3️⃣ Selecciona el <b>tipo</b>: 🏨 Hotel, 🏠 Guardería, 🎓 Clase Suelta, 📚 Pack 10, 📖 Pack 20<br>
+4️⃣ Indica <b>Inicio</b> y <b>Fin</b><br>
+5️⃣ El precio se calcula solo, pero puedes <b>editarlo manualmente</b><br>
+6️⃣ Añade notas si quieres<br>
+7️⃣ Pulsa <b>"✅ Crear Reserva"</b><br><br>
+🔗 <b>Perros en la misma caseta:</b> Usa el botón "➕ Añadir Perro al Grupo" para que varios perros compartan caseta (hermanos, por ejemplo).`
+        },
+        {
+            keys: ['editar reserva', 'modificar reserva', 'cambiar reserva'],
+            resp: `✏️ <b>Editar una reserva:</b><br><br>
+1️⃣ En la tabla de reservas, pulsa <b>👁️ Ver todas</b> del perro<br>
+2️⃣ En la reserva que quieras, pulsa <b>✏️ Editar</b><br>
+3️⃣ Puedes cambiar: fechas, precio, caseta, notas, tipo<br>
+4️⃣ Pulsa <b>"💾 Guardar Cambios"</b><br><br>
+🗑️ Desde el mismo modal puedes <b>eliminar</b> la reserva con el botón rojo.<br><br>
+⚡ Los datos del perro se preservan automáticamente al editar.`
+        },
+        {
+            keys: ['caseta', 'kennel', 'asignar caseta', 'caseta ocupada'],
+            resp: `🏪 <b>Gestión de casetas:</b><br><br>
+<b>Configurar:</b> Ve a ⚙️ Configuración y define:<br>
+• Número total de casetas (1-500)<br>
+• Prefijo (ej: "C-", "K-")<br><br>
+<b>Al crear reserva:</b><br>
+• <b>"Auto-asignar":</b> el sistema busca la primera libre<br>
+• <b>Manual:</b> eliges tú una específica (te avisa si está ocupada)<br><br>
+📅 En el <b>calendario mensual</b> ves la ocupación por días con colores:<br>
+🟢 0-20% | 🟡 21-60% | 🟠 61-90% | 🔴 91%+ LLENO`
+        },
+        {
+            keys: ['calendario', 'ver mes', 'ocupación', 'mes anterior', 'mes siguiente'],
+            resp: `📅 <b>Calendario del hotel:</b><br><br>
+En la pestaña Hotel verás un <b>calendario mensual</b> con:<br>
+• Porcentaje de ocupación por día (colores)<br>
+• Clic en un día → ver reservas activas de ese día<br>
+• Botones: ◀ Anterior | 📅 Mes Actual | Siguiente ▶<br>
+• 🖨️ Botón imprimir para llevarlo en papel<br><br>
+Debajo del calendario: <b>lista de reservas del mes</b> con acceso rápido a cada una.`
+        },
+        {
+            keys: ['días bloqueados', 'bloquear días', 'vacaciones', 'cierre'],
+            resp: `🚫 <b>Bloquear días (vacaciones/cierre):</b><br><br>
+1️⃣ Ve a ⚙️ <b>Configuración</b><br>
+2️⃣ Baja hasta <b>"🚫 Días Bloqueados"</b><br>
+3️⃣ Selecciona fecha inicio y fecha fin<br>
+4️⃣ Pulsa <b>"➕ Añadir Bloqueo"</b><br><br>
+Los días bloqueados aparecerán en <b>gris</b> en el calendario y no se podrán hacer reservas en esas fechas. Puedes eliminar bloqueos con la <b>x</b> roja.`
+        },
+        
+        // ═══════════════════════════════════════
+        // 🎓 MÓDULO ADIESTRAMIENTO
+        // ═══════════════════════════════════════
+        {
+            keys: ['programar clase', 'nueva clase', 'adiestramiento clase', 'crear clase'],
+            resp: `🎓 <b>Programar clase de adiestramiento:</b><br><br>
+1️⃣ Ve a la pestaña <b>"🎓 Adiestramiento"</b><br>
+2️⃣ <b>Busca el perro</b> en el buscador<br>
+3️⃣ Selecciona <b>📅 Día</b> y <b>⏰ Hora</b><br>
+4️⃣ Elige <b>tipo de clase</b>:<br>
+   • Sesión Individual<br>
+   • Clase Grupal<br>
+   • Evaluación<br>
+5️⃣ Ajusta <b>💰 Precio</b> y <b>🔢 Nº sesiones del pack</b><br>
+6️⃣ Pulsa <b>"✅ Programar Clase"</b><br><br>
+🔔 <b>Alertas automáticas:</b> Verás un aviso en la parte superior si tienes clases HOY o MAÑANA.`
+        },
+        {
+            keys: ['editar clase', 'modificar clase', 'cancelar clase'],
+            resp: `✏️ <b>Editar/cancelar clase de adiestramiento:</b><br><br>
+<b>Editar:</b> Pulsa <b>✏️ Editar</b> en la clase. Puedes cambiar fecha, hora, tipo, precio, sesiones y estado.<br><br>
+<b>Estados posibles:</b><br>
+• 📅 <b>Programada</b> (por defecto)<br>
+• ✅ <b>Completada</b> (cuando se realiza)<br>
+• ❌ <b>Cancelada</b> (te pedirá motivo)<br><br>
+<b>Cancelar:</b> Desde la vista de clases del día, pulsa <b>❌ Cancelar Clase</b> e indica el motivo.<br><br>
+📅 En el calendario verás las clases marcadas por colores según su estado.`
+        },
+        {
+            keys: ['clases del día', 'ver clases', 'clases mes'],
+            resp: `📅 <b>Ver clases programadas:</b><br><br>
+<b>Calendario mensual:</b> Muestra todas las clases del mes con hora y nombre del perro. Clic en un día → detalle de las clases de ese día.<br><br>
+<b>Lista del mes:</b> Debajo del calendario, lista completa de clases ordenadas por fecha, con estado (programada/completada/cancelada) y botón de edición rápida.<br><br>
+🔔 <b>Recordatorios:</b> Arriba de la app verás alertas de clases de HOY y MAÑANA.`
+        },
+        
+        // ═══════════════════════════════════════
+        // 🧠 CONSEJOS DE ADIESTRAMIENTO CANINO
+        // ═══════════════════════════════════════
+        {
+            keys: ['adiestrar', 'adiestramiento consejos', 'educar perro', 'entrenar', 'cómo adiestrar'],
+            resp: `🧠 <b>Consejos generales de adiestramiento:</b><br><br>
+✅ <b>Refuerzo positivo:</b> Premia SIEMPRE lo bueno (chuches, caricias, juego). Ignora lo malo en vez de castigar.<br>
+⏱️ <b>Sesiones cortas:</b> 5-15 minutos máximo. Mejor varias cortas que una larga.<br>
+🎯 <b>Una orden a la vez:</b> No enseñes varias cosas nuevas en la misma sesión.<br>
+🔁 <b>Repetición y paciencia:</b> Un perro necesita 30-50 repeticiones para aprender una orden nueva.<br>
+🕐 <b>Momento adecuado:</b> Antes de comer (tiene más hambre = más motivado) o después de jugar (está relajado).<br>
+❌ <b>Nunca:</b> Gritar, pegar, forzar. Solo genera miedo y desconfianza.<br><br>
+💡 ¿Sobre qué conducta concreta quieres consejo? Pregúntame por: <i>sentar, echarse, quedarse, venir, pasear, morder, ladrar, hacer necesidades...</i>`
+        },
+        {
+            keys: ['sentar', 'sit', 'sentado'],
+            resp: `🐕 <b>Cómo enseñar "SENTADO":</b><br><br>
+1️⃣ Coge una chuche y acércasela a la nariz<br>
+2️⃣ Sube la mano lentamente hacia arriba y hacia atrás (por encima de su cabeza)<br>
+3️⃣ Para seguir la chuche con la mirada, su culo bajará al suelo <b>automáticamente</b><br>
+4️⃣ En el momento que se siente → <b>"¡MUY BIEN!"</b> + chuche<br>
+5️⃣ Repite 10 veces, luego añade la palabra <b>"Sienta"</b> justo antes del gesto<br><br>
+⏱️ 2-3 sesiones de 5 minutos al día. En 3-5 días lo tendrá aprendido.`
+        },
+        {
+            keys: ['echarse', 'tumbar', 'down', 'plano'],
+            resp: `🐕 <b>Cómo enseñar "Echado/Tumbado":</b><br><br>
+1️⃣ Parte de que ya sepa <b>"Sienta"</b><br>
+2️⃣ Con el perro sentado, acerca la chuche a su nariz<br>
+3️⃣ Baja la mano en línea recta hacia el suelo (entre sus patas delanteras)<br>
+4️⃣ Luego arrástrala lentamente hacia adelante, alejándola de él<br>
+5️⃣ Para seguirla, se tumbará → <b>"¡MUY BIEN!"</b> + chuche<br>
+6️⃣ Añade la palabra <b>"Echado"</b> cuando ya siga la mano<br><br>
+💡 Si se levanta en vez de tumbarse, vuelve a sentarlo y más despacio.`
+        },
+        {
+            keys: ['venir', 'llamar', 'acudir', 'come'],
+            resp: `🐕 <b>Cómo enseñar "VEN" (llamada):</b><br><br>
+⚠️ <b>La orden más importante</b> (puede salvarle la vida).<br><br>
+1️⃣ En casa, con correa larga, di <b>"Ven"</b> y da un tirón suave + muestra chuche<br>
+2️⃣ Cuando venga → <b>FIESTA</b> (caricias, voz alegre, chuches buenas)<br>
+3️⃣ Practica en sitios con pocas distracciones primero<br>
+4️⃣ Ve subiendo dificultad: jardín → parque tranquilo → parque con perros<br><br>
+❌ <b>NUNCA llames al perro para:</b> regañarle, bañarle, darle medicina o algo que no le guste. Si lo haces, la próxima vez NO vendrá.<br>
+✅ "Ven" = siempre algo BUENO.`
+        },
+        {
+            keys: ['pasear', 'paseo', 'correa', 'tirar de la correa'],
+            resp: `🐕 <b>Cómo enseñar a pasear sin tirar:</b><br><br>
+<b>Regla de oro:</b> Si tira → tú te paras. Solo avanza con correa floja.<br><br>
+1️⃣ Empieza en casa/jardín, con correa floja, premia cada paso a tu lado<br>
+2️⃣ Sal a la calle. Si tira → <b>PARADA EN SECO</b>. No tires tú, solo sé un árbol<br>
+3️⃣ Cuando mire atrás o afloje → <b>"¡Muy bien!"</b> + sigue<br>
+4️⃣ Usa arnés anti-tirón si es muy fuerte<br><br>
+💡 <b>Cambio de dirección:</b> Si tira mucho, date la vuelta y camina en sentido contrario. Aprenderá que tiene que estar atento a ti.<br>
+⏱️ Paciencia: 2-3 semanas de práctica constante.`
+        },
+        {
+            keys: ['morder', 'mordisco', 'muerde', 'dientes'],
+            resp: `🐕 <b>Cómo evitar mordiscos (especialmente cachorros):</b><br><br>
+<b>Es NORMAL</b> que los cachorros muerdan (exploran con la boca y cambian dientes).<br><br>
+✅ <b>SÍ hacer:</b><br>
+• Redirige a un <b>juguete adecuado</b> siempre que muerda tu mano<br>
+• Si muerde fuerte → <b>"¡Ay!"</b> agudo + deja de jugar 10 segundos<br>
+• Ten varios juguetes de texturas distintas<br>
+• Premia cuando muerda SOLO los juguetes<br><br>
+❌ <b>NO hacer:</b><br>
+• Nunca sujetes su hocico con fuerza<br>
+• Nunca le pegues en la boca<br>
+• No juegues con las manos directamente<br><br>
+💡 A los 4-6 meses (cambio de dientes) es peor. Ofrece juguetes fríos (congelados).`
+        },
+        {
+            keys: ['ladrar', 'ladridos', 'ladra mucho'],
+            resp: `🐕 <b>Cómo gestionar ladridos excesivos:</b><br><br>
+<b>Primero identifica la causa:</b><br>
+• 🚪 Ladra a la puerta → territorial/alerta<br>
+• 😰 Ladra solo → ansiedad por separación<br>
+• 🎾 Ladra jugando → excitación<br>
+• 🍖 Ladra por comida → demanda<br><br>
+<b>Estrategia general:</b><br>
+1️⃣ <b>No grites tú</b> (para él es como si ladraras también)<br>
+2️⃣ Espera un momento de silencio → <b>"¡Muy bien!"</b> + premio<br>
+3️⃣ Enseña la orden <b>"Silencio"</b>: ladra → di "silencio" → muestra chuche en nariz → deja de ladrar para oler → premio<br><br>
+💡 <b>Gasta su energía:</b> un perro cansado ladra mucho menos. Paseos largos, juegos de olfato, morder huesos/kong.`
+        },
+        {
+            keys: ['necesidades', 'hacer caca', 'pipí', 'orinar', 'hacer en casa'],
+            resp: `🐕 <b>Educación para hacer necesidades:</b><br><br>
+<b>Regla de oro:</b> NUNCA riñas a un perro por hacer necesidades (aunque sea en casa). Solo entenderá que no debe hacerlo DELANTE de ti y se esconderá.<br><br>
+✅ <b>SÍ hacer:</b><br>
+• Sácale <b>SIEMPRE</b> después de: comer, beber, dormir, jugar<br>
+• Cuando haga FUERA → <b>FIESTA</b> (premio excelente, voz alegre)<br>
+• Usa una palabra clave: <b>"¿pipí?"</b> o <b>"¿caca?"</b> mientras lo hace<br>
+• Si le pillas dentro → interrumpe con un "¡No!" suave y llévale fuera corriendo<br><br>
+⏱️ Cachorros: necesitan salir cada 1-2 horas. A los 4-6 meses controlan mejor.<br>
+💡 <b>Empapadores</b> útiles para cachorros o perros pequeños en piso.`
+        },
+        {
+            keys: ['socializar', 'socialización', 'otros perros', 'miedo perros'],
+            resp: `🐕 <b>Socialización del perro:</b><br><br>
+<b>Periodo crítico:</b> entre las 3 y 16 semanas de vida. Lo que viva ahí marcará su carácter.<br><br>
+✅ <b>Expón positivamente a:</b><br>
+• Personas distintas (niños, ancianos, hombres con barba, gente con sombrero...)<br>
+• Otros perros (sanos y vacunados, de distintos tamaños)<br>
+• Ruidos: aspiradora, tráfico, tormentas (pon grabaciones a volumen bajo y sube gradualmente)<br>
+• Superficies: hierba, arena, metal, rejillas<br>
+• Objetos: paraguas, bicicletas, patinetes<br><br>
+💡 <b>SIEMPRE asociado a algo bueno</b> (chuches, juego, caricias). Si se asusta, NO le fuerces: aléjate y premia la calma.<br><br>
+❌ Un perro mal socializado puede desarrollar miedos o agresividad.`
+        },
+        
+        // ═══════════════════════════════════════
+        // 📄 MÓDULO FACTURAS
+        // ═══════════════════════════════════════
+        {
+            keys: ['factura', 'nueva factura', 'crear factura', 'generar factura'],
+            resp: `📄 <b>Generar una factura:</b><br><br>
+1️⃣ Ve a la pestaña <b>"📄 Facturas"</b><br>
+2️⃣ <b>Busca el dueño</b> en el primer buscador<br>
+3️⃣ <b>Busca el perro</b> (opcional, para vincular)<br>
+4️⃣ Añade <b>conceptos</b> con "➕ Añadir Línea":<br>
+   • 🏨 Hotel, 🏠 Guardería, 🎓 Clase, 📚 Pack, 📝 Otro<br>
+   • Cantidad/días y precio unitario<br>
+   • El subtotal se calcula solo<br>
+5️⃣ Revisa: <b>Base Imponible + IVA (21%) = TOTAL</b><br>
+6️⃣ Pulsa <b>"🧾 GENERAR FACTURA"</b><br><br>
+💡 Se numera automáticamente según el "Próximo Nº Factura" de Configuración.`
+        },
+        {
+            keys: ['editar factura', 'modificar factura', 'cambiar factura'],
+            resp: `✏️ <b>Editar una factura:</b><br><br>
+1️⃣ En el historial de facturas, pulsa <b>✏️</b> en la factura<br>
+2️⃣ Puedes cambiar: fecha, añadir/quitar conceptos, modificar cantidades y precios<br>
+3️⃣ Los totales se recalculan automáticamente (base + IVA 21%)<br>
+4️⃣ Pulsa <b>"💾 Guardar Cambios"</b><br><br>
+⚠️ El número de factura y el cliente NO se pueden cambiar (por normativa fiscal).`
+        },
+        {
+            keys: ['imprimir factura', 'imprimir facturas'],
+            resp: `🖨️ <b>Imprimir facturas:</b><br><br>
+• <b>Una sola:</b> botón 🖨️ en cada factura<br>
+• <b>Varias:</b> marca las casillas ☑️ → "🖨️ Imprimir Seleccionadas"<br>
+• <b>Todas:</b> "🖨️ Imprimir Todas"<br><br>
+💡 Se abre una ventana de impresión para cada factura. Permite pop-ups en tu navegador.`
+        },
+        
+        // ═══════════════════════════════════════
+        // 👥 MÓDULO EMPLEADOS
+        // ═══════════════════════════════════════
+        {
+            keys: ['empleado', 'nuevo empleado', 'crear empleado', 'añadir empleado'],
+            resp: `👥 <b>Crear un empleado:</b><br><br>
+1️⃣ Ve a la pestaña <b>"👥 Empleados"</b><br>
+2️⃣ Rellena: <b>Nombre, Email, Rol</b> (obligatorios)<br>
+3️⃣ Elige rol:<br>
+   • 👑 <b>Admin</b>: acceso total<br>
+   • 📋 <b>Recepción</b>: gestión diaria<br>
+   • 🎓 <b>Adiestrador</b>: solo clases<br>
+4️⃣ <b>Contraseña:</b> si la dejas vacía, se genera una automática<br>
+5️⃣ Pulsa <b>"✅ Crear Empleado"</b><br><br>
+⚠️ <b>IMPORTANTE:</b> La contraseña solo se muestra UNA VEZ. Anótala y dásela al empleado.`
+        },
+        {
+            keys: ['permisos', 'roles', 'acceso empleado'],
+            resp: `🔐 <b>Sistema de permisos por roles:</b><br><br>
+• 👑 <b>Admin:</b> ve TODO (perros, hotel, reservas, adiestramiento, facturas, empleados, config)<br>
+• 📋 <b>Recepción:</b> gestión diaria (perros, reservas, hotel, clientes). NO ve configuración ni empleados<br>
+• 🎓 <b>Adiestrador:</b> solo ve la pestaña de Adiestramiento<br><br>
+💡 Los permisos se aplican automáticamente al iniciar sesión. El admin principal (tú) siempre tiene todos los permisos.`
+        },
+        
+        // ═══════════════════════════════════════
+        // 💬 MÓDULO WHATSAPP
+        // ═══════════════════════════════════════
+        {
+            keys: ['whatsapp', 'mensaje', 'enviar whatsapp', 'mensaje masivo'],
+            resp: `💬 <b>Enviar mensajes por WhatsApp:</b><br><br>
+<b>Mensaje individual rápido:</b><br>
+• En cualquier tabla de perros/reservas, pulsa el botón 💬 verde<br>
+• Se abre WhatsApp con el teléfono del dueño y un mensaje predefinido<br><br>
+<b>Mensajes masivos (pestaña 💬 WhatsApp):</b><br>
+1️⃣ Selecciona contactos con los ☑️ (o "Seleccionar Todos")<br>
+2️⃣ Escribe tu mensaje corporativo<br>
+3️⃣ Pulsa <b>"📤 ENVIAR A SELECCIONADOS"</b><br>
+4️⃣ Se abrirá WhatsApp Web con cada contacto<br><br>
+💡 Útil para: avisos de vacaciones, cambios de horario, felicitaciones navideñas...`
+        },
+        
+        // ═══════════════════════════════════════
+        // 📝 MÓDULO CONTRATOS / FIRMA
+        // ═══════════════════════════════════════
+        {
+            keys: ['contrato', 'firmar contrato', 'firma digital', 'contrato digital'],
+            resp: `📝 <b>Firma digital de contratos:</b><br><br>
+1️⃣ En la ficha del perro (👁️), baja hasta "📝 Contrato"<br>
+2️⃣ Si no está firmado → pulsa <b>"📝 Firmar Contrato"</b><br>
+3️⃣ Se abre el modal con el contrato relleno automáticamente con los datos del perro, dueño y tu empresa<br>
+4️⃣ Revisa el texto<br>
+5️⃣ <b>Firma con el dedo</b> (móvil) o <b>ratón</b> (PC) en el recuadro<br>
+6️⃣ Pulsa <b>"💾 Guardar Contrato Firmado"</b><br>
+7️⃣ Te ofrece descargar copia PDF para el cliente<br><br>
+💡 La plantilla se edita en ⚙️ Configuración. Usa variables: {NOMBRE_PERRO}, {NOMBRE_DUENO}, {CIF}, etc.`
+        },
+        
+        // ═══════════════════════════════════════
+        // ⚙️ CONFIGURACIÓN
+        // ═══════════════════════════════════════
+        {
+            keys: ['configurar', 'configuración', 'ajustes', 'precios', 'datos empresa'],
+            resp: `⚙️ <b>Configuración del hotel (solo Admin):</b><br><br>
+Pulsa <b>"⚙️ Configurar Hotel"</b> arriba. Aquí configuras:<br><br>
+🏢 <b>Datos de tu empresa</b> (para facturas y contratos):<br>
+• Logo, nombre comercial, CIF/NIF, dirección, teléfono<br><br>
+🏨 <b>Hotel:</b> nombre app, nº casetas, prefijo<br><br>
+💰 <b>Precios generales:</b> hotel, guardería, clase suelta (los packs se calculan x10 y x20)<br><br>
+📄 <b>Facturación:</b> próximo número de factura<br><br>
+💬 <b>WhatsApp API (Meta):</b> para envío automático<br><br>
+📝 <b>Plantilla de contrato</b><br><br>
+🚫 <b>Días bloqueados</b><br><br>
+💾 <b>Backup:</b> descargar/restaurar todos tus datos`
+        },
+        {
+            keys: ['backup', 'copia seguridad', 'restaurar', 'exportar'],
+            resp: `💾 <b>Copias de seguridad:</b><br><br>
+En ⚙️ Configuración → sección "💾 Copia de Seguridad":<br><br>
+<b>📥 Descargar Backup:</b> guarda un archivo JSON con TODOS tus datos (perros, reservas, facturas, empleados, configuración). Guárdalo en un sitio seguro.<br><br>
+<b>📤 Restaurar Backup:</b> sube el archivo JSON para recuperar todo. La página se recargará.<br><br>
+💡 <b>Recomendación:</b> haz backup cada semana. Firebase tiene sus propias copias, pero tener la tuya es más seguro.`
+        },
+        
+        // ═══════════════════════════════════════
+        // 📊 ESTADÍSTICAS
+        // ═══════════════════════════════════════
+        {
+            keys: ['estadísticas', 'estadisticas', 'análisis', 'analisis', 'ingresos', 'ocupación'],
+            resp: `📊 <b>Panel de análisis:</b><br><br>
+En la pestaña <b>"📈 Estadísticas"</b> verás:<br><br>
+⭐ <b>Cliente frecuente:</b> el dueño con más reservas<br>
+💰 <b>Ingresos del mes:</b> suma de facturas emitidas este mes<br>
+🏨 <b>Ocupación media:</b> % promedio de casetas ocupadas<br>
+🐕 <b>Total perros activos:</b> perros registrados<br><br>
+💡 Estos datos se actualizan automáticamente.`
+        },
+        
+        // ═══════════════════════════════════════
+        // 📜 HISTORIAL
+        // ═══════════════════════════════════════
+        {
+            keys: ['historial', 'historico', 'histórico', 'ver historial'],
+            resp: `📜 <b>Historial completo:</b><br><br>
+En la pestaña <b>"📜 Historial"</b> ves TODOS los servicios (reservas + clases) ordenados por fecha.<br><br>
+<b>Filtros disponibles:</b><br>
+• 🔍 Buscador por nombre de perro o dueño<br>
+• 🔘 Botones: Todos | 🏨 Hotel | 🎓 Adiestramiento | 🏠 Guardería<br>
+• 📅 Rango de fechas (desde/hasta)<br><br>
+<b>Impresión:</b><br>
+• ☑️ Selecciona registros concretos → "🖨️ Imprimir Selección"<br>
+• O "🖨️ Imprimir Todo"<br><br>
+💡 Perfecto para llevar contabilidad o enviar resumen a clientes.`
+        },
+        
+        // ═══════════════════════════════════════
+        // 🔐 SEGURIDAD / SESIÓN
+        // ═══════════════════════════════════════
+        {
+            keys: ['contraseña', 'cambiar contraseña', 'cambiar clave', 'password'],
+            resp: `🔐 <b>Cambiar tu contraseña:</b><br><br>
+1️⃣ Pulsa el botón verde <b>"🔑 Cambiar Clave"</b> arriba a la derecha<br>
+2️⃣ Escribe la nueva contraseña (mínimo 6 caracteres)<br>
+3️⃣ Pulsa <b>"💾 Guardar Nueva Clave"</b><br><br>
+💡 El cambio es inmediato. La próxima vez que inicies sesión usa la nueva.`
+        },
+        {
+            keys: ['salir', 'cerrar sesión', 'logout'],
+            resp: `🚪 <b>Cerrar sesión:</b><br><br>
+Pulsa el botón rojo <b>"🚪 Salir"</b> arriba a la derecha.<br><br>
+💡 Se recargará la página y volverá a la pantalla de login.`
+        },
+        
+        // ═══════════════════════════════════════
+        // 🌍 IDIOMAS
+        // ═══════════════════════════════════════
+        {
+            keys: ['idioma', 'cambiar idioma', 'traducción', 'inglés', 'francés', 'alemán'],
+            resp: `🌍 <b>Cambiar idioma:</b><br><br>
+Arriba a la derecha tienes un desplegable con banderas:<br>
+🇪🇸 ES | 🇬🇧 EN | 🇫🇷 FR | 🇩🇪 DE | 🇮🇹 IT | 🇨🇳 中文 | 🇷🇺 RU | 🇵🇹 PT<br><br>
+💡 El idioma elegido se guarda y se mantiene la próxima vez que entres.`
+        },
+        
+        // ═══════════════════════════════════════
+        // 🖨️ IMPRESIONES
+        // ═══════════════════════════════════════
+        {
+            keys: ['imprimir', 'impresión', 'imprimir lista', 'imprimir perros'],
+            resp: `🖨️ <b>Impresiones disponibles:</b><br><br>
+• 🐕 <b>Lista de perros:</b> botón "🖨️ Imprimir Lista" en Perros<br>
+• 📅 <b>Lista de reservas:</b> botón en Reservas<br>
+• 📅 <b>Calendario del mes:</b> botón en Hotel<br>
+• 👤 <b>Ficha individual de perro:</b> dentro del modal del perro<br>
+• 📋 <b>Reserva individual:</b> dentro del modal de reserva<br>
+• 👥 <b>Lista de empleados:</b> botón en Empleados<br>
+• 📜 <b>Historial (todo o selección):</b> en Historial<br>
+• 📄 <b>Facturas (individual, varias o todas):</b> en Facturas<br><br>
+💡 Todas se abren en ventana nueva lista para imprimir o guardar como PDF.`
+        }
+    ];
+    
+    // Saludos
+    if (/^(hola|buenos|hey|buenas|saludos|hi|hello)/.test(texto)) {
+        return `¡Hola! 👋 Soy <b>Lyra</b>, tu asistente en Lyra App.<br><br>
+Puedo ayudarte con:<br>
+🐕 Gestión de perros y reservas<br>
+🏨 Hotel y casetas<br>
+🎓 Adiestramiento (técnica canina)<br>
+📄 Facturas y contratos<br>
+⚙️ Configuración<br><br>
+<b>Pregúntame lo que necesites</b>, por ejemplo:<br>
+<i>"¿Cómo doy de alta un perro?"</i><br>
+<i>"¿Cómo enseño a mi perro a sentarse?"</i><br>
+<i>"¿Cómo genero una factura?"</i>`;
+    }
+    
+    // Gracias
+    if (/^(gracias|thank|genial|perfecto|vale|ok)/.test(texto)) {
+        return `¡De nada! 😊 Estoy aquí para lo que necesites. Si tienes otra duda, pregúntame.`;
+    }
+    
+    // Buscar mejor coincidencia
+    let mejorRespuesta = null;
+    let maxCoincidencias = 0;
+    
+    for (const item of conocimiento) {
+        for (const key of item.keys) {
+            if (texto.includes(key)) {
+                if (key.length > maxCoincidencias) {
+                    maxCoincidencias = key.length;
+                    mejorRespuesta = item.resp;
+                }
+            }
+        }
+    }
+    
+    if (mejorRespuesta) return mejorRespuesta;
+    
+    // Respuesta por defecto inteligente
+    return `🤔 No tengo una respuesta específica para eso, pero puedo ayudarte con:<br><br>
+<b>📋 Gestión de la app:</b><br>
+• 🐕 Perros (alta, edición, fotos, buscador)<br>
+• 🏨 Hotel y reservas (crear, editar, casetas, calendario)<br>
+• 🎓 Adiestramiento (programar clases, editar)<br>
+• 📄 Facturas (crear, editar, imprimir)<br>
+• 👥 Empleados y permisos<br>
+• 📝 Contratos y firma digital<br>
+• 💬 WhatsApp (mensajes individuales y masivos)<br>
+• ⚙️ Configuración y backup<br><br>
+<b>🧠 Adiestramiento canino:</b><br>
+• Sentado, echado, venir, pasear sin tirar<br>
+• Mordiscos, ladridos, necesidades<br>
+• Socialización, educación cachorro<br><br>
+<b>Prueba a preguntarme algo más concreto</b>, por ejemplo:<br>
+<i>"¿cómo creo una reserva?"</i><br>
+<i>"¿cómo enseño a mi perro a venir?"</i>`;
+}</script>
 <!-- BOTÓN FLOTANTE DE LYRA -->
 <div class="lyra-assistant-btn" onclick="toggleLyraChat()" title="Hablar con Lyra">
     <!-- URL de la imagen humana generada -->
