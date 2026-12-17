@@ -305,6 +305,105 @@ opacity: 0.7;
 .calendar-day.blocked-day .calendar-day-number {
 color: #94a3b8;
 }
+/* ============================================
+   ASISTENTE LYRA INTEGRADO
+   ============================================ */
+.lyra-assistant-btn {
+    position: fixed;
+    bottom: 25px;
+    right: 25px;
+    width: 60px;
+    height: 60px;
+    background: linear-gradient(135deg, #334155, #1e293b);
+    border-radius: 50%;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    z-index: 1500;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    border: 2px solid #f59e0b;
+}
+.lyra-assistant-btn:hover {
+    transform: scale(1.1);
+    box-shadow: 0 6px 20px rgba(245, 158, 11, 0.4);
+}
+.lyra-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+.lyra-chat-window {
+    position: fixed;
+    bottom: 100px;
+    right: 25px;
+    width: 320px;
+    height: 450px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 5px 25px rgba(0,0,0,0.2);
+    display: none; /* Oculto por defecto */
+    flex-direction: column;
+    z-index: 1500;
+    border: 1px solid #e2e8f0;
+    overflow: hidden;
+}
+.lyra-chat-header {
+    background: #334155;
+    color: white;
+    padding: 15px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: bold;
+}
+.lyra-chat-body {
+    flex: 1;
+    padding: 15px;
+    overflow-y: auto;
+    background: #f8fafc;
+    font-size: 14px;
+}
+.lyra-message {
+    background: white;
+    padding: 10px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    border-left: 3px solid #f59e0b;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+}
+.lyra-chat-input-area {
+    padding: 10px;
+    border-top: 1px solid #e2e8f0;
+    display: flex;
+    gap: 5px;
+}
+.lyra-chat-input {
+    flex: 1;
+    padding: 8px;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    font-size: 13px;
+}
+.lyra-send-btn {
+    background: #f59e0b;
+    color: white;
+    border: none;
+    padding: 0 15px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: bold;
+}
+@media (max-width: 768px) {
+    .lyra-chat-window {
+        width: 90%;
+        right: 5%;
+        bottom: 90px;
+        height: 400px;
+    }
+}
 </style>
 </head>
 <body>
@@ -433,7 +532,7 @@ color: #94a3b8;
 </div>
 <div class="form-group"><label>🆔 DNI Dueño:</label><input type="text" id="dniDueno"></div>
 <div class="form-group"><label>📞 Teléfono:</label><input type="tel" id="telefono"></div>
-<div class="form-group"><label>📧 Email:</label><input type="email" id="email"></div>
+<div class="form-group"><label>📧 Email:</label><input type="email" id="email" autocomplete="new-email" placeholder="Email del cliente (opcional)"></div>
 <div class="form-group half-width"><label>📍 Dirección:</label><input type="text" id="direccion"></div>
 <div class="form-group"><label>🏥 Veterinario:</label><input type="text" id="veterinario"></div>
 <div class="form-group full-width"><label>📝 Notas:</label><textarea id="notas" rows="2"></textarea></div>
@@ -904,7 +1003,7 @@ color: #94a3b8;
 <div class="form-group"><label data-i18n="owner"> Dueño:</label><input type="text" id="editNombreDueno"></div>
 <div class="form-group"><label data-i18n="dni">🆔 DNI:</label><input type="text" id="editDniDueno"></div>
 <div class="form-group"><label data-i18n="phone">📞 Teléfono:</label><input type="tel" id="editTelefono"></div>
-<div class="form-group"><label data-i18n="email_req">📧 Email:</label><input type="email" id="editEmail"></div>
+<div class="form-group"><label data-i18n="email_req">📧 Email:</label><input type="email" id="editEmail" autocomplete="new-email" placeholder="Email del cliente (opcional)"></div>
 <div class="form-group half-width"><label data-i18n="address">📍 Dirección:</label><input type="text" id="editDireccion"></div>
 <div class="form-group"><label data-i18n="vet">🏥 Vet:</label><input type="text" id="editVeterinario"></div>
 <div class="form-group full-width"><label data-i18n="notes">📝 Notas:</label><textarea id="editNotas" rows="2"></textarea></div>
@@ -1059,22 +1158,92 @@ Variables disponibles: {NOMBRE_EMPRESA}, {CIF}, etc.
 </div>
 </div>
 <div id="modalCambiarPass" class="modal"><div class="modal-content" style="max-width:400px;"><span class="close" onclick="document.getElementById('modalCambiarPass').style.display='none'">&times;</span><h2 style="color:#334155;margin-bottom:20px;">🔒 Cambiar mi Contraseña</h2><div class="form-group"><label>Nueva contraseña (mín 6 caracteres):</label><input type="password" id="nuevaPass" placeholder="Escribe la nueva clave..."></div><button class="btn btn-success" onclick="guardarNuevaPassUI()" style="width:100%;margin-top:15px;">💾 Guardar Nueva Clave</button></div></div>
+
+<!-- ✅ NUEVO: MODAL EDITAR EMPLEADO -->
+<div id="modalEditarEmpleado" class="modal">
+    <div class="modal-content" style="max-width:500px;">
+        <span class="close" data-modal="modalEditarEmpleado">&times;</span>
+        <h2 style="color:#334155;margin-bottom:20px;" data-i18n="edit_employee">✏️ Editar Empleado</h2>
+        <input type="hidden" id="editEmpId">
+        <div class="form-grid">
+            <div class="form-group"><label data-i18n="emp_name_req">👤 Nombre *:</label><input type="text" id="editEmpNombre"></div>
+            <div class="form-group"><label data-i18n="emp_surname">📝 Apellidos:</label><input type="text" id="editEmpApellidos"></div>
+            <div class="form-group"><label data-i18n="email_req">📧 Email:</label><input type="email" id="editEmpEmail" readonly class="readonly-input"></div>
+            <div class="form-group"><label data-i18n="phone">📞 Teléfono:</label><input type="tel" id="editEmpTelefono"></div>
+            <div class="form-group"><label data-i18n="role_req">👑 Rol *:</label>
+                <select id="editEmpRol">
+                    <option value="admin" data-i18n="role_admin">👑 Admin</option>
+                    <option value="recepcion" data-i18n="role_reception">📋 Recepción</option>
+                    <option value="adiestrador" data-i18n="role_trainer">🎓 Adiestrador</option>
+                </select>
+            </div>
+            <div class="form-group full-width"><label data-i18n="notes">📝 Notas:</label><textarea id="editEmpNotas" rows="2"></textarea></div>
+        </div>
+        <button class="btn btn-success" id="btnGuardarEdicionEmpleado" onclick="guardarEdicionEmpleadoUI()" style="width:100%;margin-top:20px;padding:15px;" data-i18n="save_changes">💾 Guardar Cambios</button>
+  </div>
+</div>
+
 <!-- MODAL FIRMA DIGITAL DE CONTRATOS -->
 <div id="modalFirma" class="modal">
-<div class="modal-content" style="max-width:700px;">
-<span class="close" data-modal="modalFirma">&times;</span>
-<h2 style="color:#334155;margin-bottom:20px;">📝 Firma del Contrato</h2>
-<div id="contratoPreview" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; padding:20px; max-height:300px; overflow-y:auto; margin-bottom:20px; font-size:13px; line-height:1.6; white-space:pre-wrap; font-family: 'Segoe UI', sans-serif;"></div>
-<label style="font-weight:bold; margin-bottom:10px; display:block;">✍️ Firma del cliente (dedo o ratón):</label>
-<canvas id="canvasFirma" style="border:2px dashed #94a3b8; border-radius:6px; background:white; width:100%; height:200px;"></canvas>
-<div style="display:flex; gap:10px; margin-top:15px; flex-wrap:wrap;">
-<button class="btn btn-secondary" id="btnLimpiarFirma">🗑️ Limpiar Firma</button>
-<button class="btn btn-secondary" id="btnVistaPreviaContrato">👁️ Vista Previa</button>
-<button class="btn btn-success" id="btnGuardarFirma" style="flex:1; padding:15px;">💾 Guardar Contrato Firmado</button>
+    <div class="modal-content" style="max-width:700px;">
+        <span class="close" data-modal="modalFirma">&times;</span>
+        <h2 style="color:#334155;margin-bottom:20px;">📝 Firma del Contrato</h2>
+        <div id="contratoPreview" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; padding:20px; max-height:300px; overflow-y:auto; margin-bottom:20px; font-size:13px; line-height:1.6; white-space:pre-wrap; font-family: 'Segoe UI', sans-serif;"></div>
+        <label style="font-weight:bold; margin-bottom:10px; display:block;">✍️ Firma del cliente (dedo o ratón):</label>
+        <canvas id="canvasFirma" style="border:2px dashed #94a3b8; border-radius:6px; background:white; width:100%; height:200px;"></canvas>
+        <div style="display:flex; gap:10px; margin-top:15px; flex-wrap:wrap;">
+            <button class="btn btn-secondary" id="btnLimpiarFirma">🗑️ Limpiar Firma</button>
+            <button class="btn btn-secondary" id="btnVistaPreviaContrato">👁️ Vista Previa</button>
+            <button class="btn btn-success" id="btnGuardarFirma" style="flex:1; padding:15px;">💾 Guardar Contrato Firmado</button>
+        </div>
+    </div>
 </div>
+
+<!-- MODAL EDITAR CLASE -->
+<div id="modalEditarClase" class="modal">
+    <div class="modal-content" style="max-width:500px;">
+        <span class="close" data-modal="modalEditarClase">&times;</span>
+        <h2 style="color:#334155;margin-bottom:20px;">✏️ Editar Clase</h2>
+        <form id="editClassForm">
+            <input type="hidden" id="editClassId">
+            <div class="form-group"><label>🐕 Perro:</label><input type="text" id="editClassDog" readonly class="readonly-input"></div>
+            <div class="form-group"><label>👤 Dueño:</label><input type="text" id="editClassOwner" readonly class="readonly-input"></div>
+            <div class="form-row">
+                <div class="form-group"><label>📅 Fecha:</label><input type="date" id="editClassDate" required></div>
+                <div class="form-group"><label>⏰ Hora:</label><input type="time" id="editClassTime" required></div>
+            </div>
+            <div class="form-group">
+                <label>🎯 Tipo de clase:</label>
+                <select id="editClassType">
+                    <option value="Sesión Individual">Sesión Individual</option>
+                    <option value="Clase Grupal">Clase Grupal</option>
+                    <option value="Evaluación">Evaluación</option>
+                </select>
+            </div>
+            <div class="form-row">
+                <div class="form-group"><label>🔢 Sesiones:</label><input type="number" id="editClassSessions" min="1" required></div>
+                <div class="form-group"><label>💰 Precio (€):</label><input type="number" id="editClassPrice" step="0.01" min="0" required></div>
+            </div>
+            <div class="form-group">
+                <label>📊 Estado:</label>
+                <select id="editClassStatus">
+                    <option value="programada">Programada</option>
+                    <option value="completada">Completada</option>
+                    <option value="cancelada">Cancelada</option>
+                </select>
+            </div>
+            <div class="form-group" id="cancelReasonGroup" style="display: none;">
+                <label>📝 Motivo de cancelación:</label>
+                <textarea id="editClassCancelReason" rows="2"></textarea>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-top: 20px; gap: 10px;">
+                <button type="button" id="btnCancelClass" class="btn btn-danger">❌ Cancelar Clase</button>
+                <button type="submit" class="btn btn-success">💾 Guardar Cambios</button>
+            </div>
+        </form>
+    </div>
 </div>
-</div>
-<div id="modalEditarClase" class="modal"><div class="modal-content" style="max-width:500px;"><span class="close" data-modal="modalEditarClase">&times;</span><h2 style="color:#334155;margin-bottom:20px;">✏️ Editar Clase</h2><form id="editClassForm"><input type="hidden" id="editClassId"><div class="form-group"><label>🐕 Perro:</label><input type="text" id="editClassDog" readonly class="readonly-input"></div><div class="form-group"><label>👤 Dueño:</label><input type="text" id="editClassOwner" readonly class="readonly-input"></div><div class="form-row"><div class="form-group"><label>📅 Fecha:</label><input type="date" id="editClassDate" required></div><div class="form-group"><label>⏰ Hora:</label><input type="time" id="editClassTime" required></div></div><div class="form-group"><label>🎯 Tipo de clase:</label><select id="editClassType"><option value="Sesión Individual">Sesión Individual</option><option value="Clase Grupal">Clase Grupal</option><option value="Evaluación">Evaluación</option></select></div><div class="form-row"><div class="form-group"><label> Sesiones:</label><input type="number" id="editClassSessions" min="1" required></div><div class="form-group"><label>💰 Precio (€):</label><input type="number" id="editClassPrice" step="0.01" min="0" required></div></div><div class="form-group"><label>📊 Estado:</label><select id="editClassStatus"><option value="programada">Programada</option><option value="completada">Completada</option><option value="cancelada">Cancelada</option></select></div><div class="form-group" id="cancelReasonGroup" style="display: none;"><label>📝 Motivo de cancelación:</label><textarea id="editClassCancelReason" rows="2"></textarea></div><div style="display: flex; justify-content: space-between; margin-top: 20px; gap: 10px;"><button type="button" id="btnCancelClass" class="btn btn-danger">❌ Cancelar Clase</button><button type="submit" class="btn btn-success"> Guardar Cambios</button></div></form></div></div>
+
 <script type="module">
 import { initAuthListener, loginUser, registerUser, logoutUser, getCurrentUser } from './js/auth.js';
 import { crearPerro, obtenerPerro, actualizarPerro, eliminarPerro, calcularEdad } from './js/perros.js';
@@ -1462,74 +1631,96 @@ mostrarError((res && res.error) || t('alert_register_error'));
 mostrarError('Error: ' + (err.message || 'desconocido'));
 }
 });
-// ✅ LISTENER GUARDAR EDICIÓN DE RESERVA - CÓDIGO COMPLETO CORREGIDO
+// ✅ LISTENER GUARDAR EDICIÓN DE RESERVA - VERSIÓN FINAL QUE PRESERVA DATOS DEL PERRO
 document.getElementById('btnGuardarEdicionReserva').addEventListener('click', async () => {
-if (!reservaEditActual) return;
-const tipo = document.getElementById('editReservaTipo').value;
-const inicio = document.getElementById('editReservaInicio').value;
-const fin = document.getElementById('editReservaFin').value;
-const precioInput = document.getElementById('editReservaPrecio').value;
-const precio = precioInput === '' ? 0 : parseFloat(precioInput);
-const casetaInput = document.getElementById('editReservaCaseta').value;
-const notas = document.getElementById('editReservaNotas').value;
-// 1. Validaciones
-if (!inicio || !fin) {
-alert(t('alert_dates_required'));
-return;
-}
-if (new Date(fin) < new Date(inicio)) {
-alert(t('alert_end_before_start'));
-return;
-}
-if (isNaN(precio) || precio < 0) {
-alert(t('alert_price_negative'));
-return;
-}
-// 2. Calcular días desde las fechas (SIN depender de elementos HTML)
-const dias = Math.max(1, Math.ceil((new Date(fin) - new Date(inicio)) / (1000 * 60 * 60 * 24)) + 1);
-// 3. Preparar datos
-const datos = {
-tipo,
-inicio,
-fin,
-dias,
-precio,
-notas
-};
-// 4. Lógica de Total y Caseta según tipo
-if (tipo === 'hotel' || tipo === 'guarderia') {
-datos.total = dias;
-const numCaseta = parseInt(casetaInput);
-if (!isNaN(numCaseta)) {
-datos.caseta = numCaseta;
-}
-} else {
-// Para clases y packs: preservar el total original (sesiones)
-datos.total = reservaEditActual.total || 1;
-if (datos.caseta) delete datos.caseta;
-}
-// 5. Guardar
-try {
-const resultado = await actualizarReserva(reservaEditActual.id, datos);
-if (resultado.success) {
-alert(t('alert_reservation_updated'));
-document.getElementById('modalEditarReserva').style.display = 'none';
-// Refrescar toda la interfaz
-mostrarReservas();
-actualizarStats();
-mostrarCalendario();
-mostrarReservasActivas();
-actualizarOcupacion();
-mostrarHistorial();
-} else {
-alert('❌ Error: ' + resultado.error);
-}
-} catch (error) {
-console.error('Error guardando:', error);
-alert(t('alert_critical_save'));
-}
-});
-document.getElementById('linkRegistro').addEventListener('click', (e) => {
+    if (!reservaEditActual) {
+        alert('❌ No hay reserva abierta para editar');
+        return;
+    }
+    
+    const tipo = document.getElementById('editReservaTipo').value;
+    const inicio = document.getElementById('editReservaInicio').value;
+    const fin = document.getElementById('editReservaFin').value;
+    const precioInput = document.getElementById('editReservaPrecio').value;
+    const precio = precioInput === '' ? 0 : parseFloat(precioInput);
+    const casetaInput = document.getElementById('editReservaCaseta').value;
+    const notas = document.getElementById('editReservaNotas').value;
+    
+    // Validaciones
+    if (!inicio || !fin) {
+        alert('❌ Las fechas son obligatorias');
+        return;
+    }
+    if (new Date(fin) < new Date(inicio)) {
+        alert('❌ La fecha de fin no puede ser anterior a la de inicio');
+        return;
+    }
+    if (isNaN(precio) || precio < 0) {
+        alert('❌ El precio no puede ser negativo');
+        return;
+    }
+    
+    // Calcular días
+    const dias = Math.max(1, Math.ceil((new Date(fin) - new Date(inicio)) / (1000 * 60 * 60 * 24)) + 1);
+    
+    // ✅ CLAVE: Preparar datos COMPLETOS preservando los datos del perro
+    const datos = {
+        tipo,
+        inicio,
+        fin,
+        dias,
+        precio,
+        notas,
+        // PRESERVAR datos del perro (si no se envían, se pierden al actualizar)
+        idPerro: reservaEditActual.idPerro,
+        nombrePerro: reservaEditActual.nombrePerro,
+        nombreDueno: reservaEditActual.nombreDueno,
+        telefono: reservaEditActual.telefono,
+        email: reservaEditActual.email || ''
+    };
+    
+    // Lógica según tipo
+    if (tipo === 'hotel' || tipo === 'guarderia') {
+        datos.total = dias;
+        const numCaseta = parseInt(casetaInput);
+        if (!isNaN(numCaseta)) datos.caseta = numCaseta;
+    } else {
+        datos.total = reservaEditActual.total || 1;
+        if (datos.caseta) delete datos.caseta;
+    }
+    
+    // Guardar
+    try {
+        const btn = document.getElementById('btnGuardarEdicionReserva');
+        btn.disabled = true;
+        btn.textContent = '⏳ Guardando...';
+        
+        const resultado = await actualizarReserva(reservaEditActual.id, datos);
+        
+        btn.disabled = false;
+        btn.textContent = '💾 Guardar Cambios';
+        
+        if (resultado.success) {
+            alert('✅ Reserva actualizada correctamente');
+            document.getElementById('modalEditarReserva').style.display = 'none';
+            reservaEditActual = null;
+            // Refrescar interfaz
+            mostrarReservas();
+            actualizarStats();
+            mostrarCalendario();
+            mostrarReservasActivas();
+            actualizarOcupacion();
+            mostrarHistorial();
+        } else {
+            alert('❌ Error: ' + resultado.error);
+        }
+    } catch (error) {
+        console.error('Error guardando reserva:', error);
+        alert('❌ Error crítico al guardar. Revisa la consola.');
+        document.getElementById('btnGuardarEdicionReserva').disabled = false;
+        document.getElementById('btnGuardarEdicionReserva').textContent = '💾 Guardar Cambios';
+    }
+});document.getElementById('linkRegistro').addEventListener('click', (e) => {
 e.preventDefault();
 document.getElementById('loginFormContainer').style.display = 'none';
 document.getElementById('registerFormContainer').style.display = 'block';
@@ -2211,36 +2402,62 @@ precioInput.value = (dias * precioBase).toFixed(2);
 precioInput.value = precioBase.toFixed(2);
 }
 };
+// ✅ FLAG ANTI-DOBLE CLIC PARA RESERVAS
+let isCreatingReservation = false;
+
 window.crearReserva = async () => {
-const idPerro = document.getElementById('reservaPerroId').value;
-const nombrePerro = document.getElementById('reservaPerroNombre').value;
-const nombreDueno = document.getElementById('reservaPerroDueno').value;
-const telefono = document.getElementById('reservaPerroTelefono').value;
-const tipo = document.getElementById('reservaTipo').value;
-const inicio = document.getElementById('reservaInicio').value;
-const fin = document.getElementById('reservaFin').value;
-const precio = parseFloat(document.getElementById('reservaPrecio').value) || 0;
-const notas = document.getElementById('reservaNotas').value.trim();
-if (!idPerro || !tipo || !inicio || !fin) {
-alert(t('alert_fill_fields'));
-return;
-}
-if (!nombrePerro) {
-alert(t('alert_select_dog_search'));
-return;
-}
-const data = { idPerro, tipo, inicio, fin, precio, notas };
-const idsGrupo = perrosGrupoReserva.map(p => p.id);
-const res = await crearReserva(data, idsGrupo);
-if (res.success) {
-document.querySelectorAll('#reservas input, #reservas select, #reservas textarea').forEach(i => i.value = '');
-document.getElementById('grupoPerrosSection').style.display = 'none';
-document.getElementById('perroSeleccionadoInfo').style.display = 'none';
-perrosGrupoReserva = [];
-alert(`✅ ${res.message}`);
-} else {
-alert('❌ Error: ' + res.error);
-}
+    if (isCreatingReservation) {
+        alert('⏳ Ya se está creando una reserva, espera un momento...');
+        return;
+    }
+    
+    const idPerro = document.getElementById('reservaPerroId').value;
+    const nombrePerro = document.getElementById('reservaPerroNombre').value;
+    const nombreDueno = document.getElementById('reservaPerroDueno').value;
+    const telefono = document.getElementById('reservaPerroTelefono').value;
+    const tipo = document.getElementById('reservaTipo').value;
+    const inicio = document.getElementById('reservaInicio').value;
+    const fin = document.getElementById('reservaFin').value;
+    const precio = parseFloat(document.getElementById('reservaPrecio').value) || 0;
+    const notas = document.getElementById('reservaNotas').value.trim();
+    
+    if (!idPerro || !tipo || !inicio || !fin) {
+        alert(t('alert_fill_fields'));
+        return;
+    }
+    if (!nombrePerro) {
+        alert(t('alert_select_dog_search'));
+        return;
+    }
+    
+    isCreatingReservation = true;
+    const btn = document.getElementById('btnCrearReserva');
+    const textoOriginal = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = '⏳ Creando...';
+    
+    try {
+        const data = { idPerro, tipo, inicio, fin, precio, notas };
+        const idsGrupo = perrosGrupoReserva.map(p => p.id);
+        const res = await crearReserva(data, idsGrupo);
+        
+        if (res.success) {
+            document.querySelectorAll('#reservas input, #reservas select, #reservas textarea').forEach(i => i.value = '');
+            document.getElementById('grupoPerrosSection').style.display = 'none';
+            document.getElementById('perroSeleccionadoInfo').style.display = 'none';
+            perrosGrupoReserva = [];
+            alert(`✅ ${res.message}`);
+        } else {
+            alert('❌ Error: ' + res.error);
+        }
+    } catch (error) {
+        console.error('Error creando reserva:', error);
+        alert('❌ Error crítico: ' + error.message);
+        } finally {
+        isCreatingReservation = false;
+        btn.disabled = false;
+        btn.textContent = textoOriginal;
+    }
 };
 window.editarReserva = (id) => {
 const r = reservasDB.find(x => x.id === id);
@@ -2341,23 +2558,35 @@ const res = await eliminarReserva(id);
 if (!res.success) alert('❌ Error: ' + res.error);
 }
 };
-// ✅ NUEVA FUNCIÓN: Eliminar desde el modal de edición
+// ✅ FUNCIÓN ELIMINAR DESDE MODAL DE EDICIÓN - VERSIÓN ROBUSTA
 window.eliminarDesdeEdicion = async () => {
-if (!reservaEditActual) return;
-if (confirm(t('alert_delete_reserve_confirm'))) {
-const res = await eliminarReserva(reservaEditActual.id);
-if (res.success) {
-alert(t('alert_reserve_deleted'));
-document.getElementById('modalEditarReserva').style.display = 'none';
-mostrarReservas();
-actualizarStats();
-mostrarCalendario();
-} else {
-alert(t('alert_delete_error') + res.error);
-}
-}
-};
-function mostrarCalendario() {
+    if (!reservaEditActual) {
+        alert('❌ No hay reserva abierta para eliminar');
+        return;
+    }
+    if (!confirm('¿Estás seguro de que deseas ELIMINAR permanentemente esta reserva?')) return;
+    
+    try {
+        const res = await eliminarReserva(reservaEditActual.id);
+        if (res.success) {
+            alert('✅ Reserva eliminada correctamente');
+            document.getElementById('modalEditarReserva').style.display = 'none';
+            reservaEditActual = null;
+            // Refrescar TODA la interfaz
+            mostrarReservas();
+            actualizarStats();
+            mostrarCalendario();
+            mostrarReservasActivas();
+            actualizarOcupacion();
+            mostrarHistorial();
+        } else {
+            alert('❌ Error al eliminar: ' + res.error);
+        }
+    } catch (error) {
+        console.error('Error eliminando reserva:', error);
+        alert('❌ Error crítico al eliminar la reserva');
+    }
+};function mostrarCalendario() {
 const grid = document.getElementById('calendarGrid');
 if (!grid) return;
 grid.innerHTML = '';
@@ -2450,40 +2679,83 @@ const hoy = new Date().toISOString().split('T')[0];
 const ocupadas = reservasDB.filter(r => r.tipo === 'hotel' && hoy >= r.inicio && hoy <= r.fin && r.completadas < r.total).length;
 document.getElementById('statHotel').textContent = `${ocupadas}/${currentConfig?.totalKennels || 15}`;
 }
+// ✅ FLAG ANTI-DOBLE CLIC PARA RESERVA HOTEL
+let isCreatingHotelReservation = false;
+
 window.crearReservaHotel = async () => {
-const idPerro = document.getElementById('hotelPerro').value;
-const entrada = document.getElementById('hotelEntrada').value;
-const salida = document.getElementById('hotelSalida').value;
-const casetaManual = document.getElementById('hotelCasetaSelect').value;
-const precioDia = parseFloat(document.getElementById('hotelPrecio').value) || currentConfig?.prices.hotel || 15;
-if (!idPerro || !entrada || !salida) { alert(t('alert_fill_fields')); return; }
-if (new Date(salida) <= new Date(entrada)) { alert(t('alert_exit_after_entry')); return; }
-let casetaInfo;
-if (casetaManual) {
-const casetaNum = parseInt(casetaManual);
-const ocupada = reservasDB.some(r => r.tipo === 'hotel' && r.caseta == casetaNum && ((entrada >= r.inicio && entrada <= r.fin) || (salida >= r.inicio && salida <= r.fin) || (entrada <= r.inicio && salida >= r.fin)));
-if (ocupada) { alert(t('alert_occupied_kennel')); return; }
-casetaInfo = { numero: casetaNum, nombre: `${currentConfig ? currentConfig.kennelPrefix : 'C-'}${casetaNum}` };
-} else {
-casetaInfo = await encontrarCasetaLibre(entrada, salida);
-if (!casetaInfo) { alert(t('alert_hotel_full')); return; }
-}
-const perro = perrosDB.find(p => p.id === idPerro);
-const dias = Math.ceil((new Date(salida) - new Date(entrada)) / (1000 * 60 * 60 * 24)) + 1;
-const total = dias * precioDia;
-const data = { idPerro, tipo: 'hotel', inicio: entrada, fin: salida, precio: total, notas: '', caseta: casetaInfo.numero };
-const res = await crearReserva(data, []);
-if (res.success) {
-alert(`${t('alert_reservation_created')} ${casetaInfo.nombre} ${t('alert_days_label')} ${dias} ${t('alert_days_suffix')} ${t('alert_total_label')} ${total}${t('alert_euros')}`);
-document.getElementById('hotelPerro').value = '';
-document.getElementById('hotelEntrada').value = '';
-document.getElementById('hotelSalida').value = '';
-document.getElementById('hotelCasetaSelect').value = '';
-} else {
-alert('❌ Error: ' + res.error);
-}
-};
-function actualizarHotelCalculos() {
+    if (isCreatingHotelReservation) {
+        alert('⏳ Ya se está creando una reserva...');
+        return;
+    }
+    
+    const idPerro = document.getElementById('hotelPerro').value;
+    const entrada = document.getElementById('hotelEntrada').value;
+    const salida = document.getElementById('hotelSalida').value;
+    const casetaManual = document.getElementById('hotelCasetaSelect').value;
+    const precioDia = parseFloat(document.getElementById('hotelPrecio').value) || currentConfig?.prices.hotel || 15;
+    
+    if (!idPerro || !entrada || !salida) { 
+        alert(t('alert_fill_fields')); 
+        return; 
+    }
+    if (new Date(salida) <= new Date(entrada)) { 
+        alert(t('alert_exit_after_entry')); 
+        return; 
+    }
+    
+    isCreatingHotelReservation = true;
+    const btn = document.getElementById('btnCrearReservaHotel');
+    const textoOriginal = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = '⏳ Creando...';
+    
+    try {
+        let casetaInfo;
+        if (casetaManual) {
+            const casetaNum = parseInt(casetaManual);
+            const ocupada = reservasDB.some(r => 
+                r.tipo === 'hotel' && r.caseta == casetaNum && 
+                ((entrada >= r.inicio && entrada <= r.fin) || 
+                 (salida >= r.inicio && salida <= r.fin) || 
+                 (entrada <= r.inicio && salida >= r.fin))
+            );
+            if (ocupada) { 
+                alert(t('alert_occupied_kennel')); 
+                return; 
+            }
+            casetaInfo = { numero: casetaNum, nombre: `${currentConfig ? currentConfig.kennelPrefix : 'C-'}${casetaNum}` };
+        } else {
+            casetaInfo = await encontrarCasetaLibre(entrada, salida);
+            if (!casetaInfo) { 
+                alert(t('alert_hotel_full')); 
+                return; 
+            }
+        }
+        
+        const perro = perrosDB.find(p => p.id === idPerro);
+        const dias = Math.ceil((new Date(salida) - new Date(entrada)) / (1000 * 60 * 60 * 24)) + 1;
+        const total = dias * precioDia;
+        const data = { idPerro, tipo: 'hotel', inicio: entrada, fin: salida, precio: total, notas: '', caseta: casetaInfo.numero };
+        const res = await crearReserva(data, []);
+        
+        if (res.success) {
+            alert(`${t('alert_reservation_created')} ${casetaInfo.nombre} ${t('alert_days_label')} ${dias} ${t('alert_days_suffix')} ${t('alert_total_label')} ${total}${t('alert_euros')}`);
+            document.getElementById('hotelPerro').value = '';
+            document.getElementById('hotelEntrada').value = '';
+            document.getElementById('hotelSalida').value = '';
+            document.getElementById('hotelCasetaSelect').value = '';
+        } else {
+            alert('❌ Error: ' + res.error);
+        }
+    } catch (error) {
+        console.error('Error creando reserva hotel:', error);
+        alert('❌ Error: ' + error.message);
+    } finally {
+        isCreatingHotelReservation = false;
+        btn.disabled = false;
+        btn.textContent = textoOriginal;
+    }
+};function actualizarHotelCalculos() {
 const precio = parseFloat(document.getElementById('hotelPrecio').value) || 15;
 const entrada = new Date(document.getElementById('hotelEntrada').value || Date.now());
 const salida = new Date(document.getElementById('hotelSalida').value || Date.now());
@@ -5231,6 +5503,65 @@ if (headerLang) headerLang.value = lang;
 document.addEventListener('DOMContentLoaded', () => {
 window.changeLanguage(currentLang);
 });
+// ============================================
+// LÓGICA DEL ASISTENTE LYRA INTEGRADO
+// ============================================
+window.toggleLyraChat = () => {
+    const chat = document.getElementById('lyraChatWindow');
+    chat.style.display = chat.style.display === 'flex' ? 'none' : 'flex';
+};
+
+window.handleLyraEnter = (e) => {
+    if (e.key === 'Enter') window.sendLyraMessage();
+};
+
+window.sendLyraMessage = async () => {
+    const input = document.getElementById('lyraInput');
+    const body = document.getElementById('lyraChatBody');
+    const text = input.value.trim();
+    
+    if (!text) return;
+    
+    // Mensaje del usuario
+    body.innerHTML += `<div class="lyra-message" style="background:#e2e8f0;border-left:none;text-align:right;">${text}</div>`;
+    input.value = '';
+    body.scrollTop = body.scrollHeight;
+    
+    // Simulación de respuesta de Lyra (Aquí conectaríamos con la API real en el futuro)
+    setTimeout(() => {
+        let response = "Estoy procesando tu consulta sobre la app...";
+        if (text.toLowerCase().includes('perro')) response = "Puedes ver el historial de cualquier perro en la pestaña 'Perros' o buscando su nombre en el buscador avanzado.";
+        if (text.toLowerCase().includes('factura')) response = "Para generar una factura, ve a la sección 'Facturas', selecciona al dueño y añade los conceptos del servicio.";
+        if (text.toLowerCase().includes('adiestramiento')) response = "Recuerda que puedes programar clases mensuales y recibir alertas el día anterior desde la pestaña 'Adiestramiento'.";
+        if (text.toLowerCase().includes('reserva')) response = "Las reservas se gestionan desde la pestaña 'Reservas'. Puedes editarlas o añadir perros al grupo si comparten caseta.";
+        
+        body.innerHTML += `<div class="lyra-message">${response}</div>`;
+        body.scrollTop = body.scrollHeight;
+    }, 1000);
+};
 </script>
+<!-- BOTÓN FLOTANTE DE LYRA -->
+<div class="lyra-assistant-btn" onclick="toggleLyraChat()" title="Hablar con Lyra">
+    <!-- Usamos el mismo logo de la app para mantener la identidad -->
+    <img src="https://raw.githubusercontent.com/acuenca1963-sys/Lyra-app/main/logo-lyra.png" alt="Lyra" class="lyra-avatar">
+</div>
+
+<!-- VENTANA DE CHAT DE LYRA -->
+<div id="lyraChatWindow" class="lyra-chat-window">
+    <div class="lyra-chat-header">
+        <img src="https://raw.githubusercontent.com/acuenca1963-sys/Lyra-app/main/logo-lyra.png" style="width:30px;height:30px;border-radius:50%;">
+        <span>Asistente Lyra</span>
+        <span style="margin-left:auto;cursor:pointer;" onclick="toggleLyraChat()">&times;</span>
+    </div>
+    <div class="lyra-chat-body" id="lyraChatBody">
+        <div class="lyra-message">
+            ¡Hola Antonio! Soy Lyra. ¿En qué puedo ayudarte hoy con la gestión de tu hotel o adiestramiento? 🐾
+        </div>
+    </div>
+    <div class="lyra-chat-input-area">
+        <input type="text" id="lyraInput" class="lyra-chat-input" placeholder="Escribe tu duda..." onkeypress="handleLyraEnter(event)">
+        <button class="lyra-send-btn" onclick="sendLyraMessage()">Enviar</button>
+    </div>
+</div>
 </body>
 </html>
